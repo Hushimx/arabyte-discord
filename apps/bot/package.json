@@ -1,0 +1,30 @@
+{
+  "name": "@arabyte/bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "build": "tsup",
+    "start": "node --env-file-if-exists=../../.env dist/index.js",
+    "deploy-commands": "tsx --env-file-if-exists=../../.env src/deploy-commands.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsx --test test/*.test.ts",
+    "cards:preview": "tsx scripts/preview-cards.ts",
+    "test:db": "tsx --test test/db.integration.ts"
+  },
+  "dependencies": {
+    "@arabyte/core": "^1.0.0",
+    "@napi-rs/canvas": "^1.2.1",
+    "discord.js": "^14.28.1",
+    "drizzle-orm": "^0.45.4",
+    "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

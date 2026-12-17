@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0f1115;
+  --color-panel: #181b22;
+  --color-panel-2: #1f232c;
+  --color-line: #2a2f3a;
+  --color-ink: #f4f4ef;
+  --color-muted: #9aa2b0;
+  --color-accent: #2ee6a8;
+  --color-accent-ink: #0b1f18;
+  --color-danger: #f87171;
+  --color-warn: #fbbf24;
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-mono: var(--font-jbm), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-bg);
+  background-image: radial-gradient(#1b1f27 1.5px, transparent 1.6px);
+  background-size: 28px 28px;
+  color: var(--color-ink);
+}
+
+/* Form controls share one look. */
+@utility input {
+  @apply w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25;
+}
+
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-ink;
+}
+
+@utility hint {
+  @apply mt-1.5 text-xs text-muted;
+}
+
+@utility btn {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-primary {
+  @apply btn bg-accent text-accent-ink hover:brightness-110;
+}
+
+@utility btn-ghost {
+  @apply btn border border-line bg-panel text-ink hover:border-muted;
+}
+
+@utility btn-danger {
+  @apply btn border border-danger/40 bg-transparent text-danger hover:bg-danger/10;
+}

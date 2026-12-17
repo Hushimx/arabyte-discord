@@ -1,0 +1,22 @@
+{
+  "name": "arabyte-bot",
+  "private": true,
+  "description": "Arabyte's own Discord bot and dashboard: welcome cards, leveling, moderation, logs and reaction roles.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:bot": "npm run dev -w @arabyte/bot",
+    "dev:dashboard": "npm run dev -w @arabyte/dashboard",
+    "build": "npm run build -w @arabyte/bot && npm run build -w @arabyte/dashboard",
+    "typecheck": "npm run typecheck -w @arabyte/core && npm run typecheck -w @arabyte/bot && npm run typecheck -w @arabyte/dashboard",
+    "test": "npm run test -w @arabyte/bot",
+    "db:generate": "npm run generate -w @arabyte/core",
+    "db:migrate": "npm run migrate -w @arabyte/core",
+    "commands:deploy": "npm run deploy-commands -w @arabyte/bot"
+  },
+  "engines": {
+    "node": ">=20.11"
+  }
+}

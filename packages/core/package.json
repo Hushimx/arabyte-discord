@@ -1,0 +1,28 @@
+{
+  "name": "@arabyte/core",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared database schema, settings and leveling math for the Arabyte bot and dashboard.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./levels": "./src/levels.ts",
+    "./templates": "./src/templates.ts",
+    "./migrate": "./src/migrate.ts"
+  },
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "migrate": "tsx --env-file-if-exists=../../.env src/migrate-cli.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
