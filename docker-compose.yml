@@ -1,5 +1,7 @@
 # docker compose up -d --build
 # Reads .env from this folder. Keep @ : / # ? out of MYSQL_PASSWORD (it goes into a URL).
+# allowPublicKeyRetrieval lets the apps log in to MySQL 8.4 (caching_sha2_password) without TLS.
+# Safe here because MySQL is only reachable on the private compose network.
 services:
   mysql:
     image: mysql:8.4
@@ -28,7 +30,7 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      DATABASE_URL: mysql://${MYSQL_USER:-arabyte}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-arabyte}
+      DATABASE_URL: mysql://${MYSQL_USER:-arabyte}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-arabyte}?allowPublicKeyRetrieval=true
     depends_on:
       mysql:
         condition: service_healthy
@@ -40,7 +42,7 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      DATABASE_URL: mysql://${MYSQL_USER:-arabyte}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-arabyte}
+      DATABASE_URL: mysql://${MYSQL_USER:-arabyte}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-arabyte}?allowPublicKeyRetrieval=true
     ports:
       - "3000:3000"
     depends_on:
