@@ -31,26 +31,28 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: mysql://${MYSQL_USER:-arabyte}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-arabyte}?allowPublicKeyRetrieval=true
-      LAVALINK_HOST: lavalink
-      LAVALINK_PORT: "2333"
+      LAVALINK_HOST: nodelink
+      LAVALINK_PORT: "3000"
     depends_on:
       mysql:
         condition: service_healthy
-      lavalink:
+      nodelink:
         condition: service_started
 
-  # Audio server for the music commands. Only the bot can reach it (no published port).
-  lavalink:
-    image: ghcr.io/lavalink-devs/lavalink:4.3.0
+  # Audio server for the music commands: NodeLink, a Lavalink-compatible server.
+  # Only the bot can reach it (no published port). Settings: nodelink/config.js.
+  nodelink:
+    image: ghcr.io/performanc/nodelink:3.10.0
     restart: unless-stopped
+    mem_limit: 1g
     environment:
-      _JAVA_OPTIONS: -Xmx768m
-      LAVALINK_SERVER_PASSWORD: ${LAVALINK_PASSWORD:?set LAVALINK_PASSWORD in .env}
-      PLUGINS_LAVASRC_SPOTIFY_CLIENTID: ${SPOTIFY_CLIENT_ID:-}
-      PLUGINS_LAVASRC_SPOTIFY_CLIENTSECRET: ${SPOTIFY_CLIENT_SECRET:-}
+      NODELINK_PASSWORD: ${LAVALINK_PASSWORD:?set LAVALINK_PASSWORD in .env}
+      NODELINK_SERVER_PASSWORD: ${LAVALINK_PASSWORD}
+      SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID:-}
+      SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET:-}
     volumes:
-      - ./lavalink/application.yml:/opt/Lavalink/application.yml:ro
-      - lavalink-plugins:/opt/Lavalink/plugins
+      - ./nodelink/config.js:/app/config.js:ro
+      - nodelink-cache:/app/.cache
 
   dashboard:
     build:
@@ -70,4 +72,4 @@ services:
 
 volumes:
   mysql-data:
-  lavalink-plugins:
+  nodelink-cache:

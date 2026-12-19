@@ -18,4 +18,4 @@ cat "$tmp" > .env
 rm -f "$tmp"
 
 echo "Saved. Restarting the music server (about 15 seconds)..."
-docker compose up -d lavalink
+docker compose up -d nodelink

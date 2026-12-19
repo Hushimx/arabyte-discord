@@ -1,0 +1,111 @@
+// NodeLink settings for the Arabyte bot. NodeLink merges this over its built-in defaults:
+// https://github.com/PerformanC/NodeLink/blob/v3.10.0/config.default.ts
+// Kept to what the music commands use: YouTube, SoundCloud, Spotify (official API keys only), Bandcamp and links.
+// Every third-party helper service NodeLink would call by default is switched off here.
+const env = (name) => process.env[name]?.trim() || '';
+
+export default {
+  server: {
+    password: env('NODELINK_PASSWORD'),
+  },
+  // One audio worker is plenty for one server and keeps memory low.
+  cluster: { enabled: true, workers: 1, minWorkers: 1 },
+  logging: { level: 'info' },
+  search: { defaultSource: ['youtube', 'soundcloud'], unifiedSources: ['youtube', 'soundcloud'] },
+  // No IP rotation and no proxies.
+  network: { proxy: { enabled: false, list: [] }, routePlanner: { ipBlocks: [] } },
+  // Don't keep probing YouTube in the background.
+  sourceHealth: { activeProbes: { enabled: false, startupProbe: false } },
+  metrics: { enabled: false },
+  meanings: { letrasmus: { enabled: false }, wikipedia: { enabled: false } },
+  sources: {
+    youtube: {
+      enabled: true,
+      getOAuthToken: false,
+      gl: 'SA',
+      // Off: by default NodeLink sends YouTube's signatures to a public third-party decoder.
+      cipher: { url: '', token: null },
+      // When YouTube won't play a song, look for it on SoundCloud.
+      fallbackSources: ['soundcloud'],
+      clients: {
+        search: ['Android'],
+        // The clients that need no Google sign-in.
+        playback: ['VisionOs', 'TV_DOWN', 'TVCast', 'WebEmbedded', 'WebParentTools', 'IOS', 'IOSProducer', 'AndroidVR', 'Web'],
+        resolve: ['VisionOs', 'TV_DOWN', 'TVCast', 'WebEmbedded', 'WebParentTools', 'IOS', 'IOSProducer', 'AndroidVR', 'Web'],
+      },
+    },
+    soundcloud: { enabled: true },
+    spotify: {
+      enabled: true,
+      // Official Spotify API keys from .env. No third-party token service.
+      clientId: env('SPOTIFY_CLIENT_ID'),
+      clientSecret: env('SPOTIFY_CLIENT_SECRET'),
+      externalAuthUrl: '',
+      sp_dc: '',
+      market: 'SA',
+      playlistLoadLimit: 3,
+      albumLoadLimit: 2,
+    },
+    bandcamp: { enabled: true },
+    http: { enabled: true },
+    applemusic: { enabled: false },
+    vkmusic: { enabled: false },
+    deezer: { enabled: false },
+    tidal: { enabled: false },
+    jiosaavn: { enabled: false },
+    gaana: { enabled: false },
+    yandexmusic: { enabled: false },
+    eternalbox: { enabled: false },
+    songlink: { enabled: false },
+    flowery: { enabled: false },
+    lazypytts: { enabled: false },
+    pipertts: { enabled: false },
+    audius: { enabled: false },
+    qobuz: { enabled: false },
+    monochrome: { enabled: false },
+    pandora: { enabled: false },
+    amazonmusic: { enabled: false },
+    bluesky: { enabled: false },
+    anghami: { enabled: false },
+    rss: { enabled: false },
+    mixcloud: { enabled: false },
+    audiomack: { enabled: false },
+    newgrounds: { enabled: false },
+    local: { enabled: false },
+    vimeo: { enabled: false },
+    iheartradio: { enabled: false },
+    telegram: { enabled: false },
+    shazam: { enabled: false },
+    bilibili: { enabled: false },
+    genius: { enabled: false },
+    pinterest: { enabled: false },
+    'google-tts': { enabled: false },
+    instagram: { enabled: false },
+    kwai: { enabled: false },
+    twitch: { enabled: false },
+    chzzk: { enabled: false },
+    qqmusic: { enabled: false },
+    nicovideo: { enabled: false },
+    reddit: { enabled: false },
+    tumblr: { enabled: false },
+    twitter: { enabled: false },
+    lastfm: { enabled: false },
+    netease: { enabled: false },
+    letrasmus: { enabled: false },
+    googledrive: { enabled: false },
+    tiktok: { enabled: false },
+  },
+  lyrics: {
+    youtube: { enabled: false },
+    genius: { enabled: false },
+    musixmatch: { enabled: false },
+    deezer: { enabled: false },
+    lrclib: { enabled: false },
+    unison: { enabled: false },
+    lrcRed: { enabled: false },
+    letrasmus: { enabled: false },
+    bilibili: { enabled: false },
+    yandexmusic: { enabled: false },
+    monochrome: { enabled: false },
+  },
+};

@@ -38,8 +38,8 @@ const isSpotifyUrl = (text: string) => /^https?:\/\/(?:open\.)?spotify\.com\//i.
 const failed = (r: Loaded) => r.loadType === "error" || r.loadType === "empty" || r.tracks.length === 0;
 
 /**
- * Searches, and falls back to YouTube when SoundCloud can't be played (lavaplayer can't decode SoundCloud's
- * current streams yet). Once that's fixed upstream, SoundCloud loads directly again and the fallback goes unused.
+ * Searches, and falls back to YouTube when the audio server can't load a SoundCloud link or search.
+ * Direct SoundCloud loading is tried first, so the fallback only runs when that fails.
  */
 async function load(player: Player, query: string, source: SearchPlatform, requester: ReturnType<typeof requesterOf>): Promise<{ result: Loaded; note?: string }> {
   const direct = await player.search(isUrl(query) ? query : { query, source }, requester).catch((err: unknown) => {
@@ -65,7 +65,7 @@ async function load(player: Player, query: string, source: SearchPlatform, reque
       // Keep only the best match: a search gives many results, the link was one song.
       result.tracks.length = 1;
       result.loadType = "track";
-      return { result, note: "SoundCloud can't stream right now, so I found it on YouTube." };
+      return { result, note: "Couldn't load that from SoundCloud, so I found it on YouTube." };
     }
     return { result };
   }

@@ -9,7 +9,7 @@ import {
   type Guild,
   type User,
 } from "discord.js";
-import { LavalinkManager, type Player, type RepeatMode, type Track, type UnresolvedTrack } from "lavalink-client";
+import { LavalinkManager, NodeType, type Player, type RepeatMode, type Track, type UnresolvedTrack } from "lavalink-client";
 import type { BotEnv } from "../env";
 import { colors } from "./brand";
 import { textChannel } from "./channels";
@@ -66,7 +66,7 @@ export function isSoundCloudUrl(text: string): boolean {
 
 /**
  * The words to search YouTube with for a SoundCloud link ("Song by Artist"), read from SoundCloud's oEmbed.
- * Used while Lavalink can't play SoundCloud's current stream formats (lavaplayer issue #204).
+ * Used when the audio server can't stream a SoundCloud track.
  * Returns null for playlists (sets) and when SoundCloud doesn't answer.
  */
 export async function soundCloudSearchWords(url: string): Promise<string | null> {
@@ -218,10 +218,12 @@ export function createMusic(client: Client, env: BotEnv): LavalinkManager | unde
     nodes: [
       {
         id: "main",
+        // The audio server is NodeLink, which speaks Lavalink's protocol.
+        nodeType: NodeType.NodeLink,
         host: env.lavalink.host,
         port: env.lavalink.port,
         authorization: env.lavalink.password,
-        // Lavalink can take a while to start (it downloads its plugins the first time), so keep trying.
+        // The audio server may start after the bot, so keep trying.
         retryAmount: 1000,
         retryDelay: 10_000,
       },

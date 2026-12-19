@@ -12,7 +12,7 @@ export interface BotEnv {
   devGuildId?: string;
   databaseUrl: string;
   dashboardUrl: string;
-  /** Lavalink audio server for music. Null when LAVALINK_PASSWORD isn't set, which turns music off. */
+  /** Audio server for music (NodeLink, which speaks the Lavalink protocol). Null when LAVALINK_PASSWORD isn't set, which turns music off. */
   lavalink: { host: string; port: number; password: string } | null;
 }
 
