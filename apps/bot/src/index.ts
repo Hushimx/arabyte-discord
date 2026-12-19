@@ -14,6 +14,7 @@ import { registerReactions } from "./events/reactions";
 import { registerScheduler } from "./events/scheduler";
 import { registerVoice } from "./events/voice";
 import { log } from "./lib/logger";
+import { createMusic } from "./lib/music";
 import { registerCommands } from "./register-commands";
 
 const env = loadEnv();
@@ -45,7 +46,7 @@ const client = new Client({
   allowedMentions: { parse: ["users"], repliedUser: false },
 });
 
-const ctx: BotContext = { db, env, settings: new SettingsCache(db) };
+const ctx: BotContext = { db, env, settings: new SettingsCache(db), music: createMusic(client, env) };
 
 registerInteractions(client, ctx);
 registerMembers(client, ctx);

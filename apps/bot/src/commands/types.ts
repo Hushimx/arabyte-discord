@@ -9,7 +9,7 @@ import type { BotContext } from "../context";
 export interface Command {
   data: { name: string; description: string; toJSON(): RESTPostAPIChatInputApplicationCommandsJSONBody };
   /** Shown by /help. */
-  category: "General" | "Levels" | "Moderation" | "Tickets" | "Giveaways" | "Protection" | "Setup";
+  category: "General" | "Music" | "Levels" | "Moderation" | "Tickets" | "Giveaways" | "Protection" | "Setup";
   execute(interaction: ChatInputCommandInteraction<"cached">, ctx: BotContext): Promise<void>;
   autocomplete?(interaction: AutocompleteInteraction<"cached">, ctx: BotContext): Promise<void>;
 }

@@ -5,6 +5,7 @@ import { renderTemplate } from "@arabyte/core/templates";
 import { resolveSettings } from "../../../packages/core/src/settings";
 import { formatDuration, parseDuration } from "../src/lib/duration";
 import { parseEmoji, parseMessageLink, reactionKey } from "../src/lib/emoji";
+import { formatTime, isUrl, parseTime } from "../src/lib/music";
 
 describe("levels", () => {
   it("uses the 5n² + 50n + 100 curve", () => {
@@ -87,5 +88,32 @@ describe("emoji and links", () => {
       messageId: "333333333333333333",
     });
     assert.equal(parseMessageLink("https://example.com"), null);
+  });
+});
+
+describe("music", () => {
+  it("formats track times", () => {
+    assert.equal(formatTime(0), "0:00");
+    assert.equal(formatTime(187_000), "3:07");
+    assert.equal(formatTime(3_729_000), "1:02:09");
+    assert.equal(formatTime(5_000, true), "LIVE");
+    assert.equal(formatTime(undefined), "0:00");
+  });
+
+  it("reads seek times", () => {
+    assert.equal(parseTime("90"), 90_000);
+    assert.equal(parseTime("1:30"), 90_000);
+    assert.equal(parseTime("1:02:30"), 3_750_000);
+    assert.equal(parseTime("1:2:3:4"), null);
+    assert.equal(parseTime("abc"), null);
+    assert.equal(parseTime("-5"), null);
+  });
+
+  it("tells links from search words", () => {
+    assert.ok(isUrl("https://open.spotify.com/track/0eG08cBeKk0mzykKjw4hcQ"));
+    assert.ok(isUrl("https://soundcloud.com/artist/song"));
+    assert.ok(isUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
+    assert.ok(!isUrl("fairuz kifak inta"));
+    assert.ok(!isUrl("https://example.com with spaces"));
   });
 });

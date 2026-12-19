@@ -12,6 +12,8 @@ export interface BotEnv {
   devGuildId?: string;
   databaseUrl: string;
   dashboardUrl: string;
+  /** Lavalink audio server for music. Null when LAVALINK_PASSWORD isn't set, which turns music off. */
+  lavalink: { host: string; port: number; password: string } | null;
 }
 
 export function loadEnv(): BotEnv {
@@ -21,5 +23,14 @@ export function loadEnv(): BotEnv {
     devGuildId: process.env.DEV_GUILD_ID?.trim() || undefined,
     databaseUrl: required("DATABASE_URL"),
     dashboardUrl: (process.env.DASHBOARD_URL?.trim() || "http://localhost:3000").replace(/\/$/, ""),
+    lavalink: loadLavalink(),
   };
+}
+
+function loadLavalink(): BotEnv["lavalink"] {
+  const password = process.env.LAVALINK_PASSWORD?.trim();
+  if (!password) return null;
+  const port = Number(process.env.LAVALINK_PORT?.trim() || 2333);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("LAVALINK_PORT must be a port number.");
+  return { host: process.env.LAVALINK_HOST?.trim() || "localhost", port, password };
 }

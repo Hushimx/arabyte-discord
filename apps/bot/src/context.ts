@@ -1,4 +1,5 @@
 import { getSettings, type Db, type Settings } from "@arabyte/core";
+import type { LavalinkManager } from "lavalink-client";
 import type { BotEnv } from "./env";
 
 /** How long the bot trusts its copy of a server's settings. Dashboard edits show up within this time. */
@@ -26,4 +27,6 @@ export interface BotContext {
   db: Db;
   env: BotEnv;
   settings: SettingsCache;
+  /** Music player manager. Missing when Lavalink isn't configured. */
+  music?: LavalinkManager;
 }

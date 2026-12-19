@@ -19,10 +19,11 @@ apps/dashboard     the web dashboard (Next.js, sign in with Discord)
 | Tickets | Panels with an "Open a ticket" button, made in the dashboard. Each ticket is a private channel for the member and the panel's staff roles, with **Close**, **Claim**, **Reopen** and **Delete** buttons. Deleting saves an HTML transcript to the ticket log and can DM it to the member. Staff also have `/ticket claim|add|remove|rename|close`. Includes a limit on open tickets per member. |
 | Giveaways | `/giveaway start` (or the dashboard) posts a giveaway with a 🎉 **Enter** button. Optional requirements are a role or a minimum level. Winners are drawn fairly from members still in the server, and the giveaway ends on time even across restarts. Also `/giveaway end|reroll|cancel|list`. |
 | Protection | **Raids:** when too many accounts join at once, raid mode kicks or times out new members and pauses invites for a while (`/raidmode on|off|status` by hand). **New accounts:** kicks accounts younger than N days, or times them out until they're old enough. **Anti-nuke:** anyone who bans, kicks or deletes channels and roles too fast loses their roles, or is kicked or banned. Bots added by untrusted members are removed. Alerts go to a staff channel with an optional ping. Spam and bad words stay with Discord's AutoMod. |
+| Music | `/play` takes a song name or a YouTube, Spotify or SoundCloud link (tracks, playlists and albums). Names are searched on YouTube by default, or YouTube Music or SoundCloud. Spotify has no audio, so each Spotify track is found on YouTube and played from there. The now-playing message has Pause, Skip, Stop, Loop and Queue buttons. Also `/skip` `/stop` `/pause` `/resume` `/queue` `/nowplaying` `/volume` `/loop` `/shuffle` `/remove` `/seek`. The bot leaves 2 minutes after the queue ends or everyone leaves. Audio runs through a Lavalink server (the `lavalink` container). |
 | Reaction roles | Members react to a message to get a role and remove the reaction to lose it. Works with unicode and custom emoji. You can set these up from the dashboard or with `/reactionrole`. |
 | Dashboard | Sign in with Discord. It lists the servers you can manage. Each server has pages for Overview, Welcome, Levels, Moderation & logs, Protection, Tickets, Giveaways and Reaction roles. Settings reach the bot within 30 seconds. Panels and giveaways made in the dashboard are posted within about 10 seconds. |
 
-Slash commands: `/help` `/ping` `/dashboard` `/rank` `/leaderboard` `/xp give|set|reset` `/welcome` (preview the card) `/reactionrole add|remove|list` `/ticket …` `/giveaway …` `/raidmode …`, plus the moderation commands above.
+Slash commands: `/help` `/ping` `/dashboard` `/play` `/skip` `/stop` `/pause` `/resume` `/queue` `/nowplaying` `/volume` `/loop` `/shuffle` `/remove` `/seek` `/rank` `/leaderboard` `/xp give|set|reset` `/welcome` (preview the card) `/reactionrole add|remove|list` `/ticket …` `/giveaway …` `/raidmode …`, plus the moderation commands above.
 
 ## 1. Create the Discord application
 
@@ -53,7 +54,7 @@ docker compose up -d --build
 docker compose logs -f bot
 ```
 
-This starts MySQL 8.4, the bot and the dashboard on port 3000. The bot runs the database migrations and registers the slash commands each time it starts. Set `REGISTER_COMMANDS_ON_START=0` to skip registration.
+This starts MySQL 8.4, Lavalink (music), the bot and the dashboard on port 3000. Set `LAVALINK_PASSWORD` in `.env` first. The first start of Lavalink downloads its YouTube and Spotify plugins, so music can take a minute to come online. The bot runs the database migrations and registers the slash commands each time it starts. Set `REGISTER_COMMANDS_ON_START=0` to skip registration.
 
 In production, put the dashboard behind HTTPS using Caddy, Nginx or Cloudflare Tunnel. Set `DASHBOARD_URL` to the `https://` address and add that address's callback in the Developer Portal. The session cookie is marked secure automatically when the URL starts with `https://`.
 
@@ -101,5 +102,5 @@ Suggested setup for Arabyte:
 ## Notes
 
 - Fonts in `apps/bot/assets/fonts` (Space Grotesk, JetBrains Mono, Noto Kufi Arabic) are under the SIL Open Font License. See `LICENSE-OFL.txt`.
-- Music isn't included yet. Playing YouTube audio from a bot is against YouTube's terms, and Spotify doesn't provide audio. When it's time, the usual route is a separate Lavalink server with sources you're allowed to stream.
+- Music plays from YouTube, which is against YouTube's terms of service. YouTube also blocks some server IPs; if every song fails with a sign-in or bot error, that's YouTube refusing this server. Spotify links work through Spotify's public token; if they stop loading, add `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` from a free app at <https://developer.spotify.com/dashboard>.
 - Never commit `.env`. It's in `.gitignore`. If the token ever leaks, reset it in the Developer Portal.

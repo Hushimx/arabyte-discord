@@ -1,0 +1,62 @@
+# Lavalink: the audio server behind the bot's music commands.
+# The password comes from LAVALINK_PASSWORD in .env (docker compose passes it as LAVALINK_SERVER_PASSWORD).
+# Spotify keys are optional: set SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET in .env if Spotify links stop loading.
+server:
+  port: 2333
+  address: 0.0.0.0
+
+lavalink:
+  plugins:
+    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"
+      snapshot: false
+    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"
+      snapshot: false
+  server:
+    password: "change-me"
+    sources:
+      # The YouTube plugin above replaces the built-in YouTube source, which no longer works.
+      youtube: false
+      soundcloud: true
+      bandcamp: true
+      twitch: true
+      vimeo: true
+      http: true
+      local: false
+    bufferDurationMs: 400
+    frameBufferDurationMs: 5000
+    youtubePlaylistLoadLimit: 6
+    playerUpdateInterval: 5
+    youtubeSearchEnabled: true
+    soundcloudSearchEnabled: true
+
+plugins:
+  youtube:
+    enabled: true
+    allowSearch: true
+    allowDirectVideoIds: true
+    allowDirectPlaylistIds: true
+    # Tried in this order. These are the plugin's recommended defaults.
+    clients:
+      - MUSIC
+      - ANDROID_VR
+      - WEB
+      - WEBEMBEDDED
+  lavasrc:
+    # Spotify gives no audio. Each Spotify track is looked up on YouTube: first by its ISRC code, then by "title artist".
+    providers:
+      - "ytsearch:\"%ISRC%\""
+      - "ytsearch:%QUERY%"
+    sources:
+      spotify: true
+    spotify:
+      clientId: ""
+      clientSecret: ""
+      countryCode: "SA"
+      playlistLoadLimit: 3 # pages of 100 tracks
+      albumLoadLimit: 2 # pages of 50 tracks
+      resolveArtistsInSearch: false
+
+logging:
+  level:
+    root: INFO
+    lavalink: INFO

@@ -19,6 +19,7 @@
     "@napi-rs/canvas": "^1.2.1",
     "discord.js": "^14.28.1",
     "drizzle-orm": "^0.45.4",
+    "lavalink-client": "^2.11.2",
     "mysql2": "^3.27.0"
   },
   "devDependencies": {

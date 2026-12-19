@@ -25,6 +25,8 @@ export const BOT_PERMISSIONS = (
   (1n << 15n) | // Attach Files (welcome and rank cards)
   (1n << 16n) | // Read Message History
   (1n << 18n) | // Use External Emojis
+  (1n << 20n) | // Connect (music)
+  (1n << 21n) | // Speak (music)
   (1n << 28n) | // Manage Roles (rewards, reaction roles, auto roles, ticket permissions, anti-nuke)
   (1n << 40n) // Moderate Members (timeout)
 ).toString();
