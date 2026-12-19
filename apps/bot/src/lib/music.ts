@@ -60,6 +60,29 @@ export function isUrl(text: string): boolean {
   return /^https?:\/\/\S+$/i.test(text.trim());
 }
 
+export function isSoundCloudUrl(text: string): boolean {
+  return /^https?:\/\/(?:www\.|m\.|on\.)?soundcloud\.com\/\S+$|^https?:\/\/snd\.sc\/\S+$/i.test(text.trim());
+}
+
+/**
+ * The words to search YouTube with for a SoundCloud link ("Song by Artist"), read from SoundCloud's oEmbed.
+ * Used while Lavalink can't play SoundCloud's current stream formats (lavaplayer issue #204).
+ * Returns null for playlists (sets) and when SoundCloud doesn't answer.
+ */
+export async function soundCloudSearchWords(url: string): Promise<string | null> {
+  if (/\/sets\//i.test(url)) return null;
+  try {
+    const res = await fetch(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(url)}`, {
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { title?: string };
+    return data.title?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
 const SOURCE_LABELS: Record<string, string> = {
   youtube: "YouTube",
   ytmusic: "YouTube Music",
@@ -114,7 +137,9 @@ export function nowPlayingEmbed(player: Player, track: AnyTrack, withProgress = 
   ];
   embed.addFields(fields);
   if (track.info.artworkUrl) embed.setThumbnail(track.info.artworkUrl);
+  const mirroredFrom = track.userData?.mirroredFrom;
   if (track.info.sourceName === "spotify") embed.setFooter({ text: "Spotify track, played from YouTube" });
+  else if (typeof mirroredFrom === "string") embed.setFooter({ text: `${mirroredFrom} track, played from YouTube` });
   return embed;
 }
 

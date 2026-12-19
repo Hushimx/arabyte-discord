@@ -5,7 +5,7 @@ import { renderTemplate } from "@arabyte/core/templates";
 import { resolveSettings } from "../../../packages/core/src/settings";
 import { formatDuration, parseDuration } from "../src/lib/duration";
 import { parseEmoji, parseMessageLink, reactionKey } from "../src/lib/emoji";
-import { formatTime, isUrl, parseTime } from "../src/lib/music";
+import { formatTime, isSoundCloudUrl, isUrl, parseTime } from "../src/lib/music";
 
 describe("levels", () => {
   it("uses the 5n² + 50n + 100 curve", () => {
@@ -115,5 +115,13 @@ describe("music", () => {
     assert.ok(isUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
     assert.ok(!isUrl("fairuz kifak inta"));
     assert.ok(!isUrl("https://example.com with spaces"));
+  });
+
+  it("spots SoundCloud links", () => {
+    assert.ok(isSoundCloudUrl("https://soundcloud.com/artist/song"));
+    assert.ok(isSoundCloudUrl("https://on.soundcloud.com/AbC123"));
+    assert.ok(isSoundCloudUrl("https://m.soundcloud.com/artist/sets/mix"));
+    assert.ok(!isSoundCloudUrl("https://soundcloud.community/x"));
+    assert.ok(!isSoundCloudUrl("https://www.youtube.com/watch?v=x"));
   });
 });

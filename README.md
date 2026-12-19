@@ -102,5 +102,6 @@ Suggested setup for Arabyte:
 ## Notes
 
 - Fonts in `apps/bot/assets/fonts` (Space Grotesk, JetBrains Mono, Noto Kufi Arabic) are under the SIL Open Font License. See `LICENSE-OFL.txt`.
-- Music plays from YouTube, which is against YouTube's terms of service. YouTube also blocks some server IPs; if every song fails with a sign-in or bot error, that's YouTube refusing this server. Spotify links work through Spotify's public token; if they stop loading, add `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` from a free app at <https://developer.spotify.com/dashboard>.
+- SoundCloud: Lavalink can't decode SoundCloud's current stream formats yet (lavaplayer issue #204), so a SoundCloud link is looked up by its title and played from YouTube until that's fixed. Updating the Lavalink image will then play SoundCloud directly.
+- Music plays from YouTube, which is against YouTube's terms of service. YouTube also blocks some server IPs; if every song fails with a sign-in or bot error, that's YouTube refusing this server. Spotify links need Spotify API keys: Spotify's public token no longer works with LavaSrc 4.8.3. To set them, add `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` from a free app at <https://developer.spotify.com/dashboard> (`sh scripts/set-spotify-keys.sh` on the server asks for them and restarts Lavalink).
 - Never commit `.env`. It's in `.gitignore`. If the token ever leaks, reset it in the Developer Portal.

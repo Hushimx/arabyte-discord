@@ -18,17 +18,63 @@ import {
   MAX_VOLUME,
   controls,
   formatTime,
+  isSoundCloudUrl,
   isUrl,
   loopLabel,
   nowPlayingEmbed,
   parseTime,
   refreshControls,
   requesterOf,
+  soundCloudSearchWords,
   trackLine,
 } from "../lib/music";
 import type { ButtonHandler, Command } from "./types";
 
 type Interaction = ChatInputCommandInteraction<"cached"> | ButtonInteraction<"cached">;
+type Loaded = Awaited<ReturnType<Player["search"]>>;
+
+const isSpotifyUrl = (text: string) => /^https?:\/\/(?:open\.)?spotify\.com\//i.test(text.trim()) || /^https?:\/\/spotify\.link\//i.test(text.trim());
+
+const failed = (r: Loaded) => r.loadType === "error" || r.loadType === "empty" || r.tracks.length === 0;
+
+/**
+ * Searches, and falls back to YouTube when SoundCloud can't be played (lavaplayer can't decode SoundCloud's
+ * current streams yet). Once that's fixed upstream, SoundCloud loads directly again and the fallback goes unused.
+ */
+async function load(player: Player, query: string, source: SearchPlatform, requester: ReturnType<typeof requesterOf>): Promise<{ result: Loaded; note?: string }> {
+  const direct = await player.search(isUrl(query) ? query : { query, source }, requester).catch((err: unknown) => {
+    if (!isSoundCloudUrl(query) && !isSpotifyUrl(query) && source !== "scsearch") throw err;
+    return null;
+  });
+  if (direct && !failed(direct)) return { result: direct };
+
+  if (isSpotifyUrl(query) && (!direct || direct.loadType === "error")) {
+    throw new Error("Spotify links aren't working on this server yet. An admin needs to add the Spotify API keys (see the README).");
+  }
+
+  if (isSoundCloudUrl(query)) {
+    const words = await soundCloudSearchWords(query);
+    if (!words) {
+      if (direct) return { result: direct };
+      throw new Error("SoundCloud playlists can't be played right now. Try a single song link.");
+    }
+    const result = await player.search({ query: words, source: "ytsearch" }, requester);
+    if (!failed(result)) {
+      const first = result.tracks[0]!;
+      first.userData = { ...(first.userData ?? {}), mirroredFrom: "SoundCloud" };
+      // Keep only the best match: a search gives many results, the link was one song.
+      result.tracks.length = 1;
+      result.loadType = "track";
+      return { result, note: "SoundCloud can't stream right now, so I found it on YouTube." };
+    }
+    return { result };
+  }
+  if (source === "scsearch") {
+    const result = await player.search({ query, source: "ytsearch" }, requester);
+    return { result, note: "SoundCloud search isn't working right now, so I searched YouTube." };
+  }
+  return { result: direct! };
+}
 const QUEUE_PAGE_SIZE = 10;
 
 /**
@@ -120,10 +166,11 @@ export const play: Command = {
       if (!existing && !player.queue.current && player.queue.tracks.length === 0) await player.destroy("nothing found").catch(() => undefined);
     };
 
-    let result;
+    let result: Loaded;
+    let note: string | undefined;
     try {
       if (!player.connected) await player.connect();
-      result = await player.search(isUrl(query) ? query : { query, source }, requesterOf(interaction.user));
+      ({ result, note } = await load(player, query, source, requesterOf(interaction.user)));
     } catch (err) {
       await leaveIfIdle();
       return replyError(interaction, `Couldn't load that: ${escapeMarkdown(String((err as Error)?.message ?? err)).slice(0, 300)}`);
@@ -153,6 +200,7 @@ export const play: Command = {
       text = wasIdle ? `▶️ Starting ${trackLine(track)}` : `➕ Added ${trackLine(track)} · #${position} in the queue`;
     }
     if (wasIdle) await player.play();
+    if (note) text += `\n-# ${note}`;
     await interaction.editReply({ embeds: [okEmbed(text)] });
   },
 };
