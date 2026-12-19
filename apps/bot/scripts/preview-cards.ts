@@ -35,14 +35,16 @@ await writeFile(
   await renderWelcomeCard({ displayName: "A really long display name that will not fit", serverName: "Arabyte", memberCount: 1283, kind: "goodbye", avatar: fakeAvatar(20) }),
 );
 
-const xp = 12_480;
-const p = progressFor(xp);
+const stats = (xp: number, rank: number) => {
+  const p = progressFor(xp);
+  return { rank, level: p.level, current: p.current, needed: p.needed, totalXp: xp };
+};
 await writeFile(
   path.join(out, "rank.png"),
-  await renderRankCard({ displayName: "Hushim", username: "uf5", avatar: fakeAvatar(200), rank: 3, level: p.level, current: p.current, needed: p.needed, totalXp: xp }),
+  await renderRankCard({ displayName: "Hushim", username: "uf5", avatar: fakeAvatar(200), chat: stats(12_480, 3), voice: stats(3_150, 7) }),
 );
 await writeFile(
   path.join(out, "rank-arabic.png"),
-  await renderRankCard({ displayName: "محمد", username: "mohammed.dev", avatar: null, rank: 128, level: 0, current: 40, needed: 100, totalXp: 40, accent: "#5865F2" }),
+  await renderRankCard({ displayName: "محمد", username: "mohammed.dev", avatar: null, chat: stats(40, 128), voice: stats(0, 1), accent: "#5865F2" }),
 );
 console.log("Cards written to", out);

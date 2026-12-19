@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { countRankedMembers, countTickets, getLeaderboard, getSettings, listCases, listGiveaways, listPanels, listReactionRoles } from "@arabyte/core";
+import { countRankedMembers, countTickets, getLeaderboard, getSettings, levelOf, listCases, listGiveaways, listPanels, listReactionRoles, type LevelType, type MemberLevelRow } from "@arabyte/core";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { requireGuild } from "@/lib/access";
 import { db } from "@/lib/db";
@@ -10,17 +10,19 @@ export const metadata = { title: "Overview" };
 export default async function Overview({ params }: { params: Promise<{ guildId: string }> }) {
   const { guildId } = await params;
   const { guild } = await requireGuild(guildId);
-  const [settings, ranked, top, cases, reactionRoles, panels, tickets, giveaways] = await Promise.all([
+  const [settings, rankedChat, topChat, rankedVoice, topVoice, cases, reactionRoles, panels, tickets, giveaways] = await Promise.all([
     getSettings(db(), guildId),
-    countRankedMembers(db(), guildId),
-    getLeaderboard(db(), guildId, 10),
+    countRankedMembers(db(), guildId, "chat"),
+    getLeaderboard(db(), guildId, "chat", 10),
+    countRankedMembers(db(), guildId, "voice"),
+    getLeaderboard(db(), guildId, "voice", 10),
     listCases(db(), guildId, 5),
     listReactionRoles(db(), guildId),
     listPanels(db(), guildId),
     countTickets(db(), guildId),
     listGiveaways(db(), guildId, ["running"], 25),
   ]);
-  const members = await getMembers(guildId, top.map((t) => t.userId));
+  const members = await getMembers(guildId, [...new Set([...topChat, ...topVoice].map((t) => t.userId))]);
   const base = `/dashboard/${guildId}`;
 
   const modules = [
@@ -54,30 +56,8 @@ export default async function Overview({ params }: { params: Promise<{ guildId: 
           </ul>
         </Card>
 
-        <Card title="Leaderboard" description={`${ranked.toLocaleString("en")} members have earned XP.`}>
-          {top.length === 0 ? (
-            <p className="text-sm text-muted">Nobody has earned XP yet.</p>
-          ) : (
-            <ol className="divide-y divide-line">
-              {top.map((row, i) => {
-                const m = members.get(row.userId);
-                const name = m?.nick ?? m?.user.global_name ?? m?.user.username ?? "Left the server";
-                return (
-                  <li key={row.userId} className="flex items-center gap-3 py-2.5">
-                    <span className="w-7 text-right font-mono text-sm text-muted">{i + 1}</span>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={userAvatarUrl(m?.user ?? { id: row.userId, avatar: null })} alt="" width={32} height={32} className="rounded-full" />
-                    <span className="min-w-0 flex-1 truncate text-left text-sm font-medium" dir="auto">
-                      {name}
-                    </span>
-                    <span className="font-mono text-xs text-muted">{row.xp.toLocaleString("en")} xp</span>
-                    <span className="w-16 text-right font-mono text-sm font-bold text-accent">lvl {row.level}</span>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-        </Card>
+        <Leaderboard title="Chat leaderboard" type="chat" ranked={rankedChat} rows={topChat} members={members} />
+        <Leaderboard title="Voice leaderboard" type="voice" ranked={rankedVoice} rows={topVoice} members={members} />
 
         <Card title="Recent moderation" aside={<Link href={`${base}/moderation`} className="text-sm text-accent hover:underline">See all</Link>}>
           {cases.length === 0 ? (
@@ -96,5 +76,48 @@ export default async function Overview({ params }: { params: Promise<{ guildId: 
         </Card>
       </div>
     </>
+  );
+}
+
+function Leaderboard({
+  title,
+  type,
+  ranked,
+  rows,
+  members,
+}: {
+  title: string;
+  type: LevelType;
+  ranked: number;
+  rows: MemberLevelRow[];
+  members: Awaited<ReturnType<typeof getMembers>>;
+}) {
+  const what = type === "chat" ? "chat" : "voice";
+  return (
+    <Card title={title} description={`${ranked.toLocaleString("en")} members have earned ${what} XP.`}>
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted">Nobody has earned {what} XP yet.</p>
+      ) : (
+        <ol className="divide-y divide-line">
+          {rows.map((row, i) => {
+            const m = members.get(row.userId);
+            const name = m?.nick ?? m?.user.global_name ?? m?.user.username ?? "Left the server";
+            const { xp, level } = levelOf(row, type);
+            return (
+              <li key={row.userId} className="flex items-center gap-3 py-2.5">
+                <span className="w-7 text-right font-mono text-sm text-muted">{i + 1}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={userAvatarUrl(m?.user ?? { id: row.userId, avatar: null })} alt="" width={32} height={32} className="rounded-full" />
+                <span className="min-w-0 flex-1 truncate text-left text-sm font-medium" dir="auto">
+                  {name}
+                </span>
+                <span className="font-mono text-xs text-muted">{xp.toLocaleString("en")} xp</span>
+                <span className={`w-16 text-right font-mono text-sm font-bold ${type === "voice" ? "text-voice" : "text-accent"}`}>lvl {level}</span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </Card>
   );
 }

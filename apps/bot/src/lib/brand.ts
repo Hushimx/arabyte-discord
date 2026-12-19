@@ -7,6 +7,8 @@ export const brand = {
   muted: "#8D95A3",
   track: "#2A2F3A",
   accent: "#2EE6A8",
+  /** Voice levels, next to the accent used for chat levels. */
+  voice: "#8B7CF6",
   danger: "#EF4444",
   warn: "#F59E0B",
 } as const;
@@ -17,6 +19,7 @@ export function hexToInt(hex: string): number {
 
 export const colors = {
   accent: hexToInt(brand.accent),
+  voice: hexToInt(brand.voice),
   danger: hexToInt(brand.danger),
   warn: hexToInt(brand.warn),
   muted: hexToInt(brand.muted),

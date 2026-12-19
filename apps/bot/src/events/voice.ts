@@ -56,7 +56,7 @@ async function settle(
   if (!settings.levelingEnabled || !settings.voiceXpEnabled) return;
   const member = guild.members.cache.get(userId) ?? (await guild.members.fetch(userId).catch(() => null));
   if (!member) return;
-  await grantXp(ctx, member, minutes * VOICE_XP_PER_MINUTE, { voiceMinutes: minutes }, null);
+  await grantXp(ctx, member, "voice", minutes * VOICE_XP_PER_MINUTE, { voiceMinutes: minutes }, null);
 }
 
 export function registerVoice(client: Client, ctx: BotContext): void {

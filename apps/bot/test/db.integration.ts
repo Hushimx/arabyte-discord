@@ -15,8 +15,11 @@ import {
   createCase,
   createDb,
   findReactionRole,
+  countRankedMembers,
   getLeaderboard,
+  getMember,
   getRankPosition,
+  resetMember,
   getSettings,
   listCases,
   removeReactionRole,
@@ -81,33 +84,45 @@ describe("database", { skip: !url && "TEST_DATABASE_URL is not set" }, () => {
     assert.equal(s.xpMultiplier, 1.5);
   });
 
-  it("adds XP, tracks levels and ranks", async () => {
-    let r = await addXp(conn.db, G, "u1", 60, { message: true });
-    assert.deepEqual(r, { xp: 60, oldLevel: 0, newLevel: 0 });
-    r = await addXp(conn.db, G, "u1", 50, { message: true });
-    assert.deepEqual(r, { xp: 110, oldLevel: 0, newLevel: 1 });
-    r = await addXp(conn.db, G, "u1", 10, { voiceMinutes: 1 });
-    assert.equal(r.oldLevel, 1);
-    await addXp(conn.db, G, "u2", 500);
-    await setXp(conn.db, G, "u3", 5);
+  it("keeps chat and voice XP, levels and ranks apart", async () => {
+    let r = await addXp(conn.db, G, "u1", "chat", 60, { message: true });
+    assert.deepEqual(r, { type: "chat", xp: 60, oldLevel: 0, newLevel: 0 });
+    r = await addXp(conn.db, G, "u1", "chat", 50, { message: true });
+    assert.deepEqual(r, { type: "chat", xp: 110, oldLevel: 0, newLevel: 1 });
+    r = await addXp(conn.db, G, "u1", "voice", 10, { voiceMinutes: 1 });
+    assert.deepEqual(r, { type: "voice", xp: 10, oldLevel: 0, newLevel: 0 });
+    await addXp(conn.db, G, "u2", "chat", 500);
+    await addXp(conn.db, G, "u2", "voice", 300, { voiceMinutes: 30 });
+    await setXp(conn.db, G, "u3", "chat", 5);
 
-    const board = await getLeaderboard(conn.db, G);
-    assert.deepEqual(board.map((b) => b.userId), ["u2", "u1", "u3"]);
-    assert.equal(board[1]!.messages, 2);
-    assert.equal(board[1]!.voiceMinutes, 1);
-    assert.equal(await getRankPosition(conn.db, G, 120), 2);
+    const chatBoard = await getLeaderboard(conn.db, G, "chat");
+    assert.deepEqual(chatBoard.map((b) => b.userId), ["u2", "u1", "u3"]);
+    assert.equal(chatBoard[1]!.messages, 2);
+    assert.equal(chatBoard[1]!.voiceMinutes, 1);
+    assert.equal(chatBoard[1]!.chatLevel, 1);
+    assert.equal(chatBoard[1]!.voiceLevel, 0);
+    // u3 has no voice XP, so it isn't on the voice board.
+    assert.deepEqual((await getLeaderboard(conn.db, G, "voice")).map((b) => b.userId), ["u2", "u1"]);
+    assert.equal(await countRankedMembers(conn.db, G, "voice"), 2);
+    assert.equal(await getRankPosition(conn.db, G, "chat", 120), 2);
+    assert.equal(await getRankPosition(conn.db, G, "voice", 10), 2);
 
-    const down = await setXp(conn.db, G, "u2", 0);
+    await resetMember(conn.db, G, "u2", "voice");
+    const u2 = await getMember(conn.db, G, "u2");
+    assert.deepEqual([u2!.chatXp, u2!.voiceXp, u2!.voiceLevel], [500, 0, 0]);
+    const down = await setXp(conn.db, G, "u2", "chat", 0);
     assert.equal(down.newLevel, 0);
   });
 
   it("works out reward roles with and without stacking", async () => {
-    await addReward(conn.db, G, 5, "r5");
-    await addReward(conn.db, G, 10, "r10");
-    await addReward(conn.db, G, 20, "r20");
-    assert.deepEqual((await rewardsUpTo(conn.db, G, 12, true)).map((r) => r.roleId), ["r5", "r10"]);
-    assert.deepEqual((await rewardsUpTo(conn.db, G, 12, false)).map((r) => r.roleId), ["r10"]);
-    assert.deepEqual(await rewardsUpTo(conn.db, G, 2, false), []);
+    await addReward(conn.db, G, "chat", 5, "r5");
+    await addReward(conn.db, G, "chat", 10, "r10");
+    await addReward(conn.db, G, "chat", 20, "r20");
+    await addReward(conn.db, G, "voice", 3, "v3");
+    assert.deepEqual((await rewardsUpTo(conn.db, G, "chat", 12, true)).map((r) => r.roleId), ["r5", "r10"]);
+    assert.deepEqual((await rewardsUpTo(conn.db, G, "chat", 12, false)).map((r) => r.roleId), ["r10"]);
+    assert.deepEqual(await rewardsUpTo(conn.db, G, "chat", 2, false), []);
+    assert.deepEqual((await rewardsUpTo(conn.db, G, "voice", 12, true)).map((r) => r.roleId), ["v3"]);
   });
 
   it("numbers cases per server, even when created at the same time", async () => {

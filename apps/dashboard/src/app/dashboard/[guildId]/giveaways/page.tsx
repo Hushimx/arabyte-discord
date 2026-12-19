@@ -86,8 +86,11 @@ export default async function GiveawaysPage({
               <Field label="Only members with this role (optional)" htmlFor="requiredRoleId">
                 <RoleSelect name="requiredRoleId" roles={roleList} noneLabel="Anyone can enter" />
               </Field>
-              <Field label="Minimum level (optional)" htmlFor="minLevel" hint="Uses the Levels system. 0 means no minimum.">
+              <Field label="Minimum chat level (optional)" htmlFor="minLevel" hint="0 means no minimum.">
                 <input id="minLevel" name="minLevel" type="number" min={0} max={500} defaultValue={0} className="input" />
+              </Field>
+              <Field label="Minimum voice level (optional)" htmlFor="minVoiceLevel" hint="0 means no minimum.">
+                <input id="minVoiceLevel" name="minVoiceLevel" type="number" min={0} max={500} defaultValue={0} className="input" />
               </Field>
             </div>
             <SubmitButton>Start giveaway</SubmitButton>

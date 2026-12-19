@@ -178,88 +178,99 @@ export async function renderWelcomeCard(input: WelcomeCardInput): Promise<Buffer
 
 // ── Rank card ─────────────────────────────────────────────────────────
 
-export interface RankCardInput {
-  displayName: string;
-  username?: string;
-  avatar?: Buffer | null;
+export interface RankStats {
   rank: number;
   level: number;
   current: number;
   needed: number;
   totalXp: number;
+}
+
+export interface RankCardInput {
+  displayName: string;
+  username?: string;
+  avatar?: Buffer | null;
+  chat: RankStats;
+  voice: RankStats;
   accent?: string;
+}
+
+/** One level row: label, level and rank on the left, XP on the right, then the bar. */
+function drawLevelRow(
+  ctx: SKRSContext2D,
+  label: string,
+  stats: RankStats,
+  x: number,
+  right: number,
+  top: number,
+  color: string,
+): void {
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  ctx.font = `20px ${MONO}`;
+  ctx.fillStyle = brand.muted;
+  ctx.fillText(label, x, top + 30);
+  let cursor = x + ctx.measureText(label).width + 18;
+  ctx.font = `34px ${DISPLAY}`;
+  ctx.fillStyle = color;
+  const lvl = `LVL ${stats.level}`;
+  ctx.fillText(lvl, cursor, top + 32);
+  cursor += ctx.measureText(lvl).width + 16;
+  ctx.font = `24px ${MONO_MEDIUM}`;
+  ctx.fillStyle = brand.text;
+  ctx.fillText(`#${stats.rank}`, cursor, top + 31);
+
+  ctx.textAlign = "right";
+  ctx.font = `20px ${MONO_MEDIUM}`;
+  ctx.fillStyle = brand.text;
+  const xpText = `${compact.format(stats.current)} / ${compact.format(stats.needed)} XP`;
+  ctx.fillText(xpText, right, top + 30);
+  ctx.fillStyle = brand.muted;
+  ctx.fillText(`total ${compact.format(stats.totalXp)} · `, right - ctx.measureText(xpText).width, top + 30);
+
+  const barY = top + 44;
+  const barH = 22;
+  const barW = right - x;
+  roundRect(ctx, x, barY, barW, barH, barH / 2);
+  ctx.fillStyle = brand.track;
+  ctx.fill();
+  const ratio = Math.max(0, Math.min(1, stats.needed > 0 ? stats.current / stats.needed : 0));
+  if (ratio > 0) {
+    roundRect(ctx, x, barY, Math.max(barH, barW * ratio), barH, barH / 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
 }
 
 export async function renderRankCard(input: RankCardInput): Promise<Buffer> {
   ensureFonts();
   const W = 1000;
-  const H = 300;
+  const H = 340;
   const accent = input.accent ?? brand.accent;
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext("2d");
   drawBackground(ctx, W, H, accent);
 
   const img = await toImage(input.avatar);
-  drawAvatar(ctx, img, input.displayName, 150, 146, 92, accent);
+  drawAvatar(ctx, img, input.displayName, 150, H / 2, 92, accent);
 
   const x = 290;
   const right = W - 60;
-  ctx.textBaseline = "alphabetic";
-
-  // Rank and level, right-aligned
-  ctx.textAlign = "right";
-  ctx.font = `56px ${DISPLAY}`;
-  ctx.fillStyle = accent;
-  const levelText = String(input.level);
-  ctx.fillText(levelText, right, 98);
-  const lw = ctx.measureText(levelText).width;
-  ctx.font = `22px ${MONO}`;
-  ctx.fillStyle = brand.muted;
-  ctx.fillText("LVL", right - lw - 12, 98);
-  const lvlLabelW = ctx.measureText("LVL").width;
-  ctx.font = `56px ${DISPLAY}`;
-  ctx.fillStyle = brand.text;
-  const rankText = `#${input.rank}`;
-  const rankRight = right - lw - 12 - lvlLabelW - 34;
-  ctx.fillText(rankText, rankRight, 98);
-  const rw = ctx.measureText(rankText).width;
-  ctx.font = `22px ${MONO}`;
-  ctx.fillStyle = brand.muted;
-  ctx.fillText("RANK", rankRight - rw - 12, 98);
-  const statsLeft = rankRight - rw - 12 - ctx.measureText("RANK").width;
 
   // Name
+  ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
   ctx.fillStyle = brand.text;
-  const name = fitText(ctx, input.displayName, Math.max(160, statsLeft - x - 30), 50, 28, DISPLAY);
-  ctx.fillText(name, x, 98);
+  const name = fitText(ctx, input.displayName, right - x, 46, 26, DISPLAY);
+  ctx.fillText(name, x, 76);
   if (input.username && input.username !== input.displayName) {
     ctx.fillStyle = brand.muted;
-    const handle = fitText(ctx, `@${input.username}`, Math.max(160, statsLeft - x - 30), 22, 16, MONO_MEDIUM);
-    ctx.fillText(handle, x, 132);
+    const handle = fitText(ctx, `@${input.username}`, right - x, 20, 14, MONO_MEDIUM);
+    ctx.fillText(handle, x, 106);
   }
 
-  // XP numbers
-  ctx.font = `22px ${MONO_MEDIUM}`;
-  ctx.fillStyle = brand.muted;
-  ctx.fillText(`total ${compact.format(input.totalXp)} xp`, x, 196);
-  ctx.textAlign = "right";
-  ctx.fillStyle = brand.text;
-  ctx.fillText(`${compact.format(input.current)} / ${compact.format(input.needed)} XP`, right, 196);
-
-  // Progress bar
-  const barY = 214;
-  const barH = 30;
-  const barW = right - x;
-  roundRect(ctx, x, barY, barW, barH, barH / 2);
-  ctx.fillStyle = brand.track;
-  ctx.fill();
-  const ratio = Math.max(0, Math.min(1, input.needed > 0 ? input.current / input.needed : 0));
-  if (ratio > 0) {
-    roundRect(ctx, x, barY, Math.max(barH, barW * ratio), barH, barH / 2);
-    ctx.fillStyle = accent;
-    ctx.fill();
-  }
+  drawLevelRow(ctx, "CHAT", input.chat, x, right, 128, accent);
+  drawLevelRow(ctx, "VOICE", input.voice, x, right, 222, brand.voice);
 
   return canvas.toBuffer("image/png");
 }

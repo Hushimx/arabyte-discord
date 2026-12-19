@@ -20,4 +20,5 @@ export function renderTemplate(template: string, vars: TemplateVars): string {
 export const DEFAULT_WELCOME_MESSAGE =
   "أهلاً وسهلاً {user}! Welcome to **{server}**, you're member **#{count}**.";
 export const DEFAULT_FAREWELL_MESSAGE = "**{username}** left the server. We're {count} now.";
-export const DEFAULT_LEVEL_UP_MESSAGE = "GG {user}, you just reached **level {level}**!";
+export const DEFAULT_LEVEL_UP_MESSAGE = "GG {user}, you just reached **chat level {level}**!";
+export const DEFAULT_VOICE_LEVEL_UP_MESSAGE = "🎙️ {user} just reached **voice level {level}**!";

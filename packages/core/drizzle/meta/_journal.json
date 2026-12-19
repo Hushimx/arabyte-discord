@@ -15,6 +15,13 @@
       "when": 1797545690136,
       "tag": "0001_tickets_giveaways_protection",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797653211060,
+      "tag": "0002_split_chat_voice_levels",
+      "breakpoints": true
     }
   ]
 }

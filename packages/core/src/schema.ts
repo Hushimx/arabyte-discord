@@ -23,6 +23,10 @@ export type ProtectionAction = (typeof PROTECTION_ACTIONS)[number];
 export const NUKE_ACTIONS = ["strip", "kick", "ban"] as const;
 export type NukeAction = (typeof NUKE_ACTIONS)[number];
 
+/** Members have two separate levels: one from chatting and one from time in voice. */
+export const LEVEL_TYPES = ["chat", "voice"] as const;
+export type LevelType = (typeof LEVEL_TYPES)[number];
+
 /** One row per server. Missing columns fall back to DEFAULT_SETTINGS in settings.ts. */
 export const guildSettings = mysqlTable("guild_settings", {
   guildId: snowflake("guild_id").primaryKey(),
@@ -41,6 +45,9 @@ export const guildSettings = mysqlTable("guild_settings", {
   levelingEnabled: boolean("leveling_enabled").notNull().default(true),
   levelUpChannelId: snowflake("level_up_channel_id"),
   levelUpMessage: text("level_up_message"),
+  // Voice level-ups: their own message, and a channel (null = the chat level-up channel).
+  voiceLevelUpChannelId: snowflake("voice_level_up_channel_id"),
+  voiceLevelUpMessage: text("voice_level_up_message"),
   xpMultiplier: float("xp_multiplier").notNull().default(1),
   voiceXpEnabled: boolean("voice_xp_enabled").notNull().default(true),
   noXpChannelIds: json("no_xp_channel_ids").$type<string[]>(),
@@ -86,15 +93,20 @@ export const memberLevels = mysqlTable(
   {
     guildId: snowflake("guild_id").notNull(),
     userId: snowflake("user_id").notNull(),
-    xp: int("xp").notNull().default(0),
-    level: int("level").notNull().default(0),
+    /** Chat XP and level, from messages. */
+    chatXp: int("chat_xp").notNull().default(0),
+    chatLevel: int("chat_level").notNull().default(0),
+    /** Voice XP and level, from minutes in voice. */
+    voiceXp: int("voice_xp").notNull().default(0),
+    voiceLevel: int("voice_level").notNull().default(0),
     messages: int("messages").notNull().default(0),
     voiceMinutes: int("voice_minutes").notNull().default(0),
     lastMessageXpAt: timestamp("last_message_xp_at"),
   },
   (t) => [
     primaryKey({ columns: [t.guildId, t.userId] }),
-    index("member_levels_guild_xp_idx").on(t.guildId, t.xp),
+    index("member_levels_guild_chat_xp_idx").on(t.guildId, t.chatXp),
+    index("member_levels_guild_voice_xp_idx").on(t.guildId, t.voiceXp),
   ],
 );
 
@@ -103,10 +115,12 @@ export const levelRewards = mysqlTable(
   {
     id: int("id", { unsigned: true }).autoincrement().primaryKey(),
     guildId: snowflake("guild_id").notNull(),
+    /** Which level earns the role: chat or voice. */
+    type: mysqlEnum("type", LEVEL_TYPES).notNull().default("chat"),
     level: int("level").notNull(),
     roleId: snowflake("role_id").notNull(),
   },
-  (t) => [uniqueIndex("level_rewards_unique").on(t.guildId, t.level, t.roleId)],
+  (t) => [uniqueIndex("level_rewards_unique").on(t.guildId, t.type, t.level, t.roleId)],
 );
 
 export const CASE_TYPES = [
@@ -233,7 +247,10 @@ export const giveaways = mysqlTable(
     description: text("description"),
     winnerCount: int("winner_count").notNull().default(1),
     requiredRoleId: snowflake("required_role_id"),
+    /** Minimum chat level to enter. */
     minLevel: int("min_level"),
+    /** Minimum voice level to enter. */
+    minVoiceLevel: int("min_voice_level"),
     endsAt: timestamp("ends_at").notNull(),
     status: mysqlEnum("status", GIVEAWAY_STATUSES).notNull().default("running"),
     winnerIds: json("winner_ids").$type<string[]>(),

@@ -112,8 +112,9 @@ export async function saveLeveling(guildId: string, form: FormData) {
   await requireGuild(guildId);
   const data = await guildData(guildId);
   const levelUpMessage = text(form, "levelUpMessage");
+  const voiceLevelUpMessage = text(form, "voiceLevelUpMessage");
   const multiplier = Number(text(form, "xpMultiplier"));
-  if (levelUpMessage.length > MAX_MESSAGE) back(guildId, "leveling", { error: `Messages can be up to ${MAX_MESSAGE} characters.` });
+  if (levelUpMessage.length > MAX_MESSAGE || voiceLevelUpMessage.length > MAX_MESSAGE) back(guildId, "leveling", { error: `Messages can be up to ${MAX_MESSAGE} characters.` });
   if (!Number.isFinite(multiplier) || multiplier < 0 || multiplier > 5) {
     back(guildId, "leveling", { error: "XP multiplier must be between 0 and 5." });
   }
@@ -124,6 +125,8 @@ export async function saveLeveling(guildId: string, form: FormData) {
     xpMultiplier: Math.round(multiplier * 100) / 100,
     levelUpChannelId: channelOrNull(text(form, "levelUpChannelId"), data.textIds),
     levelUpMessage: levelUpMessage || null,
+    voiceLevelUpChannelId: channelOrNull(text(form, "voiceLevelUpChannelId"), data.textIds),
+    voiceLevelUpMessage: voiceLevelUpMessage || null,
     noXpChannelIds: form.getAll("noXpChannelIds").map(String).filter((id) => data.anyChannelIds.has(id)),
   });
   back(guildId, "leveling", { saved: true });
@@ -134,9 +137,10 @@ export async function addRewardAction(guildId: string, form: FormData) {
   const data = await guildData(guildId);
   const level = Number(text(form, "level"));
   const roleId = text(form, "roleId");
+  const type = text(form, "type") === "voice" ? "voice" : "chat";
   if (!Number.isInteger(level) || level < 1 || level > 500) back(guildId, "leveling", { error: "Pick a level from 1 to 500." });
   if (!data.roleIds.has(roleId)) back(guildId, "leveling", { error: "Pick a role from the list." });
-  await addReward(db(), guildId, level, roleId);
+  await addReward(db(), guildId, type, level, roleId);
   back(guildId, "leveling", { saved: true });
 }
 
@@ -280,6 +284,8 @@ export async function startGiveawayAction(guildId: string, form: FormData) {
   const winners = int(form, "winners", 1, MAX_GIVEAWAY_WINNERS);
   const minLevelText = text(form, "minLevel");
   const minLevel = minLevelText ? int(form, "minLevel", 0, 500) : 0;
+  const minVoiceLevelText = text(form, "minVoiceLevel");
+  const minVoiceLevel = minVoiceLevelText ? int(form, "minVoiceLevel", 0, 500) : 0;
   const requiredRoleId = text(form, "requiredRoleId");
   if (!data.textIds.has(channelId)) back(guildId, "giveaways", { error: "Pick the channel to post the giveaway in." });
   if (!prize || prize.length > 200) back(guildId, "giveaways", { error: "The prize needs 1 to 200 characters." });
@@ -288,7 +294,7 @@ export async function startGiveawayAction(guildId: string, form: FormData) {
     back(guildId, "giveaways", { error: "Give a duration between 30s and 60d, like 30m, 2h, 1d12h or 1w." });
   }
   if (winners === null) back(guildId, "giveaways", { error: `Winners must be from 1 to ${MAX_GIVEAWAY_WINNERS}.` });
-  if (minLevel === null) back(guildId, "giveaways", { error: "Minimum level must be from 0 to 500." });
+  if (minLevel === null || minVoiceLevel === null) back(guildId, "giveaways", { error: "Minimum levels must be from 0 to 500." });
   if (requiredRoleId && !data.roleIds.has(requiredRoleId)) back(guildId, "giveaways", { error: "Pick a role from the list." });
   await createGiveaway(db(), {
     guildId,
@@ -299,6 +305,7 @@ export async function startGiveawayAction(guildId: string, form: FormData) {
     winnerCount: winners!,
     requiredRoleId: requiredRoleId || null,
     minLevel: minLevel || null,
+    minVoiceLevel: minVoiceLevel || null,
     endsAt: new Date(Date.now() + seconds! * 1000),
   });
   back(guildId, "giveaways", { saved: "giveaway" });

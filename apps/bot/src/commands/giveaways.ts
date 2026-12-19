@@ -74,7 +74,8 @@ export const giveaway: Command = {
           o.setName("channel").setDescription("Where to post it (default: here)").addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement),
         )
         .addRoleOption((o) => o.setName("required_role").setDescription("Only members with this role can enter"))
-        .addIntegerOption((o) => o.setName("min_level").setDescription("Only members at this level or higher can enter").setMinValue(1).setMaxValue(500))
+        .addIntegerOption((o) => o.setName("min_level").setDescription("Only members at this chat level or higher can enter").setMinValue(1).setMaxValue(500))
+        .addIntegerOption((o) => o.setName("min_voice_level").setDescription("Only members at this voice level or higher can enter").setMinValue(1).setMaxValue(500))
         .addStringOption((o) => o.setName("description").setDescription("Extra details shown on the giveaway").setMaxLength(1000)),
     )
     .addSubcommand((s) => s.setName("end").setDescription("End a giveaway now and pick the winners.").addStringOption(giveawayOption))
@@ -128,6 +129,7 @@ export const giveaway: Command = {
         winnerCount: interaction.options.getInteger("winners") ?? 1,
         requiredRoleId: role && role.id !== guild.id ? role.id : null,
         minLevel: interaction.options.getInteger("min_level"),
+        minVoiceLevel: interaction.options.getInteger("min_voice_level"),
         endsAt: new Date(Date.now() + seconds * 1000),
       });
       await postGiveaway(ctx, guild, g);
@@ -201,9 +203,16 @@ export const giveawayButtons: ButtonHandler = {
     if (g.requiredRoleId && !member.roles.cache.has(g.requiredRoleId)) {
       return replyError(interaction, `You need the <@&${g.requiredRoleId}> role to enter this giveaway.`);
     }
-    if (g.minLevel) {
-      const level = (await getMember(ctx.db, g.guildId, member.id))?.level ?? 0;
-      if (level < g.minLevel) return replyError(interaction, `You need to be level ${g.minLevel} to enter. You're level ${level}; keep chatting!`);
+    if (g.minLevel || g.minVoiceLevel) {
+      const row = await getMember(ctx.db, g.guildId, member.id);
+      const chat = row?.chatLevel ?? 0;
+      const voice = row?.voiceLevel ?? 0;
+      if (g.minLevel && chat < g.minLevel) {
+        return replyError(interaction, `You need chat level ${g.minLevel} to enter. You're chat level ${chat}; keep chatting!`);
+      }
+      if (g.minVoiceLevel && voice < g.minVoiceLevel) {
+        return replyError(interaction, `You need voice level ${g.minVoiceLevel} to enter. You're voice level ${voice}; spend some time in voice!`);
+      }
     }
 
     if (await enterGiveaway(ctx.db, g.id, member.id)) {

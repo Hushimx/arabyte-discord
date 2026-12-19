@@ -13,7 +13,7 @@ apps/dashboard     the web dashboard (Next.js, sign in with Discord)
 | Area | What it does |
 | --- | --- |
 | Welcome & farewell | Posts a message and an image card (avatar, name, member number) on join and leave. Gives auto roles to new members. Messages support `{user}` `{username}` `{server}` `{count}`. |
-| Levels | 15–25 XP per message, once a minute. 10 XP per minute in voice when the member isn't alone, muted, deafened or AFK. Includes an XP multiplier, no-XP channels, a level-up message (in a set channel or the current one) and role rewards that either stack or replace. Has `/rank` cards and `/leaderboard`. |
+| Levels | Two separate levels. **Chat level:** 15–25 XP per message, once a minute. **Voice level:** 10 XP per minute in voice when the member isn't alone, muted, deafened or AFK. Includes an XP multiplier, no-XP channels, separate level-up messages for chat and voice, and role rewards tied to either level that stack or replace. `/rank` shows both levels on one card; `/leaderboard` has a chat and a voice board. |
 | Moderation | `/ban` `/unban` `/kick` `/timeout` `/untimeout` `/warn` `/warnings` `/clearwarnings` `/purge` `/slowmode` `/lock` `/unlock`. Bans, kicks, timeouts, warnings, purges and locks are saved as numbered cases and posted to the mod-log channel. Role hierarchy is checked before any action. |
 | Server log | Logs member joins and leaves, deleted messages and edited messages to a log channel. |
 | Tickets | Panels with an "Open a ticket" button, made in the dashboard. Each ticket is a private channel for the member and the panel's staff roles, with **Close**, **Claim**, **Reopen** and **Delete** buttons. Deleting saves an HTML transcript to the ticket log and can DM it to the member. Staff also have `/ticket claim|add|remove|rename|close`. Includes a limit on open tickets per member. |
@@ -23,7 +23,7 @@ apps/dashboard     the web dashboard (Next.js, sign in with Discord)
 | Reaction roles | Members react to a message to get a role and remove the reaction to lose it. Works with unicode and custom emoji. You can set these up from the dashboard or with `/reactionrole`. |
 | Dashboard | Sign in with Discord. It lists the servers you can manage. Each server has pages for Overview, Welcome, Levels, Moderation & logs, Protection, Tickets, Giveaways and Reaction roles. Settings reach the bot within 30 seconds. Panels and giveaways made in the dashboard are posted within about 10 seconds. |
 
-Slash commands: `/help` `/ping` `/dashboard` `/play` `/skip` `/stop` `/pause` `/resume` `/queue` `/nowplaying` `/volume` `/loop` `/shuffle` `/remove` `/seek` `/rank` `/leaderboard` `/xp give|set|reset` `/welcome` (preview the card) `/reactionrole add|remove|list` `/ticket …` `/giveaway …` `/raidmode …`, plus the moderation commands above.
+Slash commands: `/help` `/ping` `/dashboard` `/play` `/skip` `/stop` `/pause` `/resume` `/queue` `/nowplaying` `/volume` `/loop` `/shuffle` `/remove` `/seek` `/rank` `/leaderboard` `/xp give|set|reset` (chat or voice) `/welcome` (preview the card) `/reactionrole add|remove|list` `/ticket …` `/giveaway …` `/raidmode …`, plus the moderation commands above.
 
 ## 1. Create the Discord application
 

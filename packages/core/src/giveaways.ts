@@ -16,7 +16,10 @@ export interface NewGiveaway {
   description?: string | null;
   winnerCount: number;
   requiredRoleId?: string | null;
+  /** Minimum chat level. */
   minLevel?: number | null;
+  /** Minimum voice level. */
+  minVoiceLevel?: number | null;
   endsAt: Date;
 }
 
@@ -28,6 +31,7 @@ export async function createGiveaway(db: Db, input: NewGiveaway): Promise<Giveaw
     description: input.description?.slice(0, 1000) || null,
     requiredRoleId: input.requiredRoleId ?? null,
     minLevel: input.minLevel ?? null,
+    minVoiceLevel: input.minVoiceLevel ?? null,
   });
   return (await getGiveaway(db, input.guildId, result.insertId))!;
 }

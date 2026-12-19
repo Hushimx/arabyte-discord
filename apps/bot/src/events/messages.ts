@@ -29,7 +29,7 @@ export function registerMessages(client: Client, ctx: BotContext): void {
       lastXp.set(key, now);
 
       const member = message.member ?? (await message.guild.members.fetch(message.author.id));
-      await grantXp(ctx, member, messageXp(), { message: true }, message.channel);
+      await grantXp(ctx, member, "chat", messageXp(), { message: true }, message.channel);
     } catch (err) {
       log.error("XP on message failed:", err);
     }

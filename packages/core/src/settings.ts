@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "./db";
 import { guildSettings, type GuildSettingsInsert, type GuildSettingsRow, type NukeAction, type ProtectionAction } from "./schema";
-import { DEFAULT_FAREWELL_MESSAGE, DEFAULT_LEVEL_UP_MESSAGE, DEFAULT_WELCOME_MESSAGE } from "./templates";
+import { DEFAULT_FAREWELL_MESSAGE, DEFAULT_LEVEL_UP_MESSAGE, DEFAULT_VOICE_LEVEL_UP_MESSAGE, DEFAULT_WELCOME_MESSAGE } from "./templates";
 
 /** A server's settings with every default filled in. */
 export interface Settings {
@@ -17,6 +17,9 @@ export interface Settings {
   levelingEnabled: boolean;
   levelUpChannelId: string | null;
   levelUpMessage: string;
+  /** Where voice level-ups are announced; null means the chat level-up channel. */
+  voiceLevelUpChannelId: string | null;
+  voiceLevelUpMessage: string;
   xpMultiplier: number;
   voiceXpEnabled: boolean;
   noXpChannelIds: string[];
@@ -59,6 +62,8 @@ export function resolveSettings(guildId: string, row?: GuildSettingsRow | null):
     levelingEnabled: row?.levelingEnabled ?? true,
     levelUpChannelId: row?.levelUpChannelId ?? null,
     levelUpMessage: row?.levelUpMessage?.trim() || DEFAULT_LEVEL_UP_MESSAGE,
+    voiceLevelUpChannelId: row?.voiceLevelUpChannelId ?? null,
+    voiceLevelUpMessage: row?.voiceLevelUpMessage?.trim() || DEFAULT_VOICE_LEVEL_UP_MESSAGE,
     xpMultiplier: row?.xpMultiplier ?? 1,
     voiceXpEnabled: row?.voiceXpEnabled ?? true,
     noXpChannelIds: row?.noXpChannelIds ?? [],

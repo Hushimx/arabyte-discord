@@ -35,7 +35,8 @@ export function giveawayMessage(g: GiveawayRow, entries: number) {
   }
   const reqs: string[] = [];
   if (g.requiredRoleId) reqs.push(`have the <@&${g.requiredRoleId}> role`);
-  if (g.minLevel) reqs.push(`be level ${g.minLevel} or higher`);
+  if (g.minLevel) reqs.push(`be chat level ${g.minLevel} or higher`);
+  if (g.minVoiceLevel) reqs.push(`be voice level ${g.minVoiceLevel} or higher`);
   if (reqs.length && live) lines.push(`**To enter you must** ${reqs.join(" and ")}.`);
 
   const embed = new EmbedBuilder()
@@ -94,9 +95,10 @@ export async function eligible(ctx: BotContext, guild: Guild, g: GiveawayRow, us
   const member = guild.members.cache.get(userId) ?? (await guild.members.fetch(userId).catch(() => null));
   if (!member || member.user.bot) return false;
   if (g.requiredRoleId && !member.roles.cache.has(g.requiredRoleId)) return false;
-  if (g.minLevel) {
+  if (g.minLevel || g.minVoiceLevel) {
     const row = await getMember(ctx.db, guild.id, userId);
-    if ((row?.level ?? 0) < g.minLevel) return false;
+    if (g.minLevel && (row?.chatLevel ?? 0) < g.minLevel) return false;
+    if (g.minVoiceLevel && (row?.voiceLevel ?? 0) < g.minVoiceLevel) return false;
   }
   return true;
 }
